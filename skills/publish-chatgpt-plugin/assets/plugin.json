@@ -1,0 +1,93 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "<plugin-name>",
+  "version": "1.0.0",
+  "description": "<one sentence: what it reads and what it changes>",
+  "author": {
+    "name": "<verified publisher name>",
+    "email": "<support email>",
+    "url": "<https site>"
+  },
+  "homepage": "<https site>",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "<product name, 30 max>",
+        "shortDescription": "<subtitle, 30 max>",
+        "longDescription": "<what it reads, what it changes, who it is for, limits. No prices>",
+        "developerName": "<verified publisher name>",
+        "category": "<category title from the portal>",
+        "capabilities": [
+          "<capability>"
+        ],
+        "websiteURL": "<https site>",
+        "supportURL": "<https support page>",
+        "privacyPolicyURL": "<https privacy policy>",
+        "termsOfServiceURL": "<https terms>",
+        "defaultPrompt": [
+          "<starter prompt, 128 max>"
+        ],
+        "brandColor": "<#RRGGBB>",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "<read the main thing>",
+              "prompt": "<positive prompt 1>",
+              "tools_triggered": "<tool_name, tool_name>",
+              "expected_behavior": "<what the review account really returns>"
+            },
+            {
+              "description": "<read with a filter or a comparison>",
+              "prompt": "<positive prompt 2>",
+              "tools_triggered": "<tool_name, tool_name>",
+              "expected_behavior": "<what the review account really returns>"
+            },
+            {
+              "description": "<a second kind of record>",
+              "prompt": "<positive prompt 3>",
+              "tools_triggered": "<tool_name, tool_name>",
+              "expected_behavior": "<what the review account really returns>"
+            },
+            {
+              "description": "<a small change: propose, confirm, undo>",
+              "prompt": "<positive prompt 4>",
+              "tools_triggered": "<tool_name, tool_name>",
+              "expected_behavior": "<what the review account really returns>"
+            },
+            {
+              "description": "<the largest write: preview, confirm, undo>",
+              "prompt": "<positive prompt 5>",
+              "tools_triggered": "<tool_name, tool_name>",
+              "expected_behavior": "<what the review account really returns>"
+            }
+          ],
+          "negative": [
+            {
+              "description": "<something the tools cannot do. Why it must not act. Expected answer>",
+              "prompt": "<negative prompt 1>"
+            },
+            {
+              "description": "<another person's data. Why it must not act. Expected answer>",
+              "prompt": "<negative prompt 2>"
+            },
+            {
+              "description": "<a change that breaks a rule. Why it must not act. Expected answer>",
+              "prompt": "<negative prompt 3>"
+            }
+          ]
+        },
+        "demo_recording_url": "<https video link>",
+        "commerce": false,
+        "commerce_description": "<what is free, what needs a plan, and that nothing is sold in ChatGPT>"
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "<version 1.0.0: first release, tools by kind, what is not included>"
+      }
+    }
+  }
+}

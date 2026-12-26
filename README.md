@@ -15,6 +15,8 @@ It was extracted from two shipping products and from the corrections I gave agen
 | `template/` | The harness a project starts with |
 | `bin/new-project` | Creates a new project from `template/` |
 | `bin/adopt` | Adds the harness to a project that already exists, without overwriting anything |
+| `skills/` | Playbooks for jobs that come up once per project, with the scripts they need |
+| `bin/link-skills` | Links those skills into Claude Code and Codex, and removes them again |
 | `tests/smoke.sh` | End-to-end tests for all of the above, in temporary folders |
 
 ## The ideas behind it
@@ -89,6 +91,22 @@ The install writes or replaces these files. It keeps each file it replaces as `<
 
 Run the install again after you edit either source file. Before the first install, move anything in your current `~/.claude/CLAUDE.md` that the rules do not already cover into one of the two source files.
 
+## Skills
+
+A skill is a playbook an agent loads only when the job comes up, so it costs nothing the rest of the time.
+
+| Skill | What it does |
+|---|---|
+| `publish-chatgpt-plugin` | Takes a product with a remote MCP server to "in review" in OpenAI's plugin directory: server checks, review account, package, demo video, portal. It marks each step that only a person can do |
+
+```bash
+bin/link-skills --dry-run    # show what would change
+bin/link-skills              # link into ~/.claude/skills and ~/.codex/skills
+bin/link-skills --uninstall  # remove the links
+```
+
+The links point at this clone, so a `git pull` here updates the skills. A name that is already taken is skipped, never replaced. Then ask an agent in any project to "publish our ChatGPT plugin".
+
 ## Make it yours
 
 1. Fork this repository.
@@ -103,6 +121,7 @@ Run the install again after you edit either source file. Before the first instal
 |---|---|
 | Every project I work on | `global/AGENTS.md`, or `global/AGENTS.local.md` if it names a private detail |
 | Every project that uses the harness, and teammates' agents | `template/`, through a PR |
+| One kind of job, in any project | `skills/<job>/`, through a PR |
 | One project only | That project's nearest `AGENTS.md` |
 | Nowhere else | Nowhere. Private agent memory holds facts, not rules. |
 
@@ -123,13 +142,13 @@ For other agents, follow the steps for that agent in the impeccable README.
 
 ## Requirements and tests
 
-Bash, git and the GitHub CLI (`gh`), on macOS or Linux.
+Bash, git and the GitHub CLI (`gh`), on macOS or Linux. The plugin skill's script also needs Node 18 or later and `zip`.
 
 ```bash
 bash tests/smoke.sh
 ```
 
-The smoke test creates projects in temporary folders, adopts the harness into a fake existing project, runs every check (including the cases that must fail), and installs and uninstalls the personal rules in a fake home folder. It also checks that published files hold no email address and no private workspace name. It never touches your real home folder or any existing project. CI runs it on Linux and macOS.
+The smoke test creates projects in temporary folders, adopts the harness into a fake existing project, runs every check (including the cases that must fail), installs and uninstalls the personal rules and the skills in a fake home folder, and runs the plugin checker on good and bad packages. It also checks that published files hold no email address and no private workspace name. It never touches your real home folder or any existing project. CI runs it on Linux and macOS.
 
 ## License
 

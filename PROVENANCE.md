@@ -33,6 +33,12 @@ Where each harness default was learned. The template itself stays product-neutra
 |---|---|
 | `evals.md` | Fire Your Coach plan-generation eval, 2026-10 (`app/scripts/eval-plan-generation.mjs`, ADR-86): 10 synthetic fixtures, 5 variants, $4.80 spent. The preflight, content-parity and rollback-snapshot steps come from failures in that run |
 
+## Skills (`skills/`)
+
+| Skill | Source |
+|---|---|
+| `publish-chatgpt-plugin` | Fire Your Coach, first ChatGPT plugin submission, 2026-12. The long-`state`, double-press, expired sign-in, wrong review account, closed review data and tab-title rows each come from a failure in that submission. The checker is a product-neutral rewrite of that project's `tools/chatgpt-plugin/build.mjs` |
+
 ## Personal rules (`global/AGENTS.md`)
 
 Extracted from 84 feedback and user memories across 12 projects' Claude Code auto-memory, plus the house rules of a team context repository and the previous `~/.claude/CLAUDE.md`. Private details (addresses, workspace names, private repositories) moved to the git-ignored `global/AGENTS.local.md`. Rules that applied to one product only stayed in that product.

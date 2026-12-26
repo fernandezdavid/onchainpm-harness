@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "<plugin-name>": {
+      "type": "streamable-http",
+      "url": "<https MCP server URL>",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "<https authorization endpoint>",
+            "tokenUrl": "<https token endpoint>",
+            "client": { "mode": "cimd" }
+          }
+        }
+      }
+    }
+  }
+}
