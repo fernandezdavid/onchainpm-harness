@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Make the skills in skills/ available to Claude Code and Codex in every project.
+#
+#   bin/link-skills               # link each skill into ~/.claude/skills and ~/.codex/skills
+#   bin/link-skills --dry-run     # show what would change
+#   bin/link-skills --uninstall   # remove the links this script made
+#
+# It makes links, so a `git pull` here updates the skills. It never replaces a file, a folder
+# or a link that points somewhere else: it skips it and exits 1.
+set -euo pipefail
+
+usage() { sed -n '4,6p' "$0" | sed 's/^# //' >&2; exit 2; }
+
+DRY_RUN=0
+UNINSTALL=0
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) DRY_RUN=1 ;;
+    --uninstall) UNINSTALL=1 ;;
+    *) echo "Unknown argument: $arg" >&2; usage ;;
+  esac
+done
+
+SKILLS="$(cd "$(dirname "$0")/../skills" && pwd -P)"
+run() { if [ "$DRY_RUN" = 1 ]; then echo "  would: $*"; else "$@"; fi; }
+skipped=0
+
+for source in "$SKILLS"/*/; do
+  source="${source%/}"
+  name="$(basename "$source")"
+  [ -f "$source/SKILL.md" ] || continue
+  for home in "$HOME/.claude/skills" "$HOME/.codex/skills"; do
+    target="$home/$name"
+    if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+      if [ "$UNINSTALL" = 1 ]; then run rm "$target"; echo "unlink  $target"; else echo "ok      $target"; fi
+    elif [ -e "$target" ] || [ -L "$target" ]; then
+      echo "skip    $target (not made by this script)"
+      [ "$UNINSTALL" = 1 ] || skipped=1
+    elif [ "$UNINSTALL" = 0 ]; then
+      run mkdir -p "$home"
+      run ln -s "$source" "$target"
+      echo "link    $target -> $source"
+    fi
+  done
+done
+
+if [ "$DRY_RUN" = 1 ]; then echo "Dry run. Nothing changed."; fi
+exit "$skipped"

@@ -162,6 +162,36 @@ check "uninstall restores the Codex file" '[ -f "$H/.codex/AGENTS.md" ] && [ ! -
 check "uninstall restores the user file at ~/.agents/AGENTS.md" '[ "$(cat "$H/.agents/AGENTS.md")" = "a file the user wrote" ]'
 check "uninstall removes the Gemini link it made" '[ ! -e "$H/.gemini/GEMINI.md" ]'
 
+echo "== bin/link-skills, against a fake home"
+L="$TMP/skills-home"
+SKILL="$HARNESS/skills/publish-chatgpt-plugin"
+mkdir -p "$L/.codex/skills/publish-chatgpt-plugin"
+expect_exit 2 "rejects an unknown flag" env HOME="$L" bash "$HARNESS/bin/link-skills" --dryrun
+expect_exit 1 "a dry run reports a name that is taken" env HOME="$L" bash "$HARNESS/bin/link-skills" --dry-run
+check "a dry run links nothing" '[ ! -e "$L/.claude" ]'
+expect_exit 1 "exits 1 when it skips a name that is taken" env HOME="$L" bash "$HARNESS/bin/link-skills"
+check "links the skill for Claude Code" '[ -f "$L/.claude/skills/publish-chatgpt-plugin/SKILL.md" ]'
+check "leaves the folder that was there" '[ -d "$L/.codex/skills/publish-chatgpt-plugin" ] && [ ! -L "$L/.codex/skills/publish-chatgpt-plugin" ]'
+rmdir "$L/.codex/skills/publish-chatgpt-plugin"
+expect_exit 0 "links the skill for Codex once the name is free" env HOME="$L" bash "$HARNESS/bin/link-skills"
+check "the Codex link points at this clone" '[ "$(readlink "$L/.codex/skills/publish-chatgpt-plugin")" = "$SKILL" ]'
+expect_exit 0 "uninstalls the links" env HOME="$L" bash "$HARNESS/bin/link-skills" --uninstall
+check "uninstall removes only the links" '[ ! -e "$L/.claude/skills/publish-chatgpt-plugin" ] && [ ! -e "$L/.codex/skills/publish-chatgpt-plugin" ] && [ -f "$SKILL/SKILL.md" ]'
+
+echo "== skills"
+for f in "$HARNESS"/skills/*/SKILL.md; do
+  name="$(basename "$(dirname "$f")")"
+  lines=$(awk 'END { print NR }' "$f")
+  check "$name: SKILL.md within 150 lines ($lines)" '[ "$lines" -le 150 ]'
+  check "$name: frontmatter has its folder name and a description" '[ "$(head -1 "$f")" = "---" ] && grep -qxF "name: $name" "$f" && grep -qE "^description: .{40,}" "$f"'
+done
+if command -v node >/dev/null && command -v zip >/dev/null; then
+  bash "$HARNESS/tests/plugin-package.sh" "$SKILL" "$TMP/plugin"
+  if [ $? = 0 ]; then ok "the plugin checker accepts a good package and refuses bad ones"; else bad "the plugin checker accepts a good package and refuses bad ones"; fi
+else
+  bad "node and zip are needed to test the plugin checker"
+fi
+
 echo "== house rules for the harness itself"
 FILES="$TMP/files.txt"
 git -C "$HARNESS" ls-files --cached --others --exclude-standard > "$FILES"
@@ -169,7 +199,7 @@ check "the private rules file is ignored by git" 'git -C "$HARNESS" check-ignore
 check "published files hold no email address" '! (cd "$HARNESS" && tr "\n" "\0" < "$FILES" | xargs -0 grep -hoE "[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}" 2>/dev/null | grep -vE "@example\.com$|noreply|\.md$" | grep -q .)'
 check "published files name no private workspace or server" '! (cd "$HARNESS" && grep -v "^tests/smoke.sh$" "$FILES" | tr "\n" "\0" | xargs -0 grep -liE "robotmoney|tntlabs|chainflip|linear-rm|linear-personal" 2>/dev/null | grep -q .)'
 check "no em dashes in tracked or new files" '! (cd "$HARNESS" && tr "\n" "\0" < "$FILES" | xargs -0 grep -ln $'"'"'\xe2\x80\x94'"'"' 2>/dev/null | grep -q .)'
-check "template and adopt name no product or workspace" '! grep -rniE "fire your coach|fireyourcoach|robot ?money|robotmoney|\bFYC\b|OCPM|tntlabs" "$HARNESS/template" "$HARNESS/adopt"'
+check "template, adopt and skills name no product or workspace" '! grep -rniE "fire your coach|fireyourcoach|robot ?money|robotmoney|\bFYC\b|OCPM|tntlabs" "$HARNESS/template" "$HARNESS/adopt" "$HARNESS/skills"'
 check "the decision log numbers project decisions from ADR-1" 'grep -qF "Project decisions, \`ADR-1\` onward" "$HARNESS/template/docs/engineering/decisions.md" && ! grep -qE "Project decisions, \`H-" "$HARNESS/template/docs/engineering/decisions.md"'
 check "template cross-references to defaults use H- IDs" '! grep -rnE "\(ADR-[0-9]+\)" "$HARNESS/template" "$HARNESS/adopt"'
 missing=""
